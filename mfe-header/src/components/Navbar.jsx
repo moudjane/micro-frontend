@@ -6,12 +6,16 @@ function Navbar() {
   const [notifications, setNotifications] = useState(0);
 
   useEffect(() => {
-    const unsubscribe = eventBus.on('game:joined', (data) => {
-      console.log('[EventBus] game:joined', data);
+    const handleGameJoined = (data) => {
       setNotifications(prev => prev + 1);
-    });
+      console.log('Partie rejointe:', data.gameName);
+    };
 
-    return unsubscribe;
+    eventBus.on('game:joined', handleGameJoined);
+
+    return () => {
+      eventBus.off('game:joined', handleGameJoined);
+    };
   }, []);
 
   return (
